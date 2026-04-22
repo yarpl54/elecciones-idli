@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>IDLI | Sistema de Votación Elite 2026</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary-navy: #0F172A; /* Azul medianoche profesional */
+            --accent-gold: #B59410;  /* Oro institucional */
+            --bg-white: #FFFFFF;
+            --slate-100: #F1F5F9;
+            --slate-400: #94A3B8;
+            --success: #10B981;
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-white);
+            margin: 0; padding: 0;
+            color: var(--primary-navy);
+            overflow-x: hidden;
+        }
+
+        /* HEADER MINIMALISTA PREMIUM */
+        header {
+            position: fixed; top: 0; left: 0; right: 0; height: 85px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(12px);
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 40px; z-index: 1000;
+            border-bottom: 1px solid var(--slate-100);
+        }
+
+        .brand-box { display: flex; align-items: center; gap: 15px; }
+        .brand-box img { height: 60px; width: auto; }
+        .brand-text { font-weight: 800; font-size: 1.1rem; letter-spacing: -0.5px; }
+
+        .btn-admin {
+            background: #F8FAFC; color: var(--primary-navy); border: 1px solid var(--slate-100);
+            padding: 12px 24px; border-radius: 12px; font-weight: 700; cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        main { padding: 130px 25px 60px; max-width: 1400px; margin: 0 auto; }
+
+        .welcome-header { text-align: center; margin-bottom: 60px; }
+        .welcome-header h1 { font-size: 2.8rem; font-weight: 800; margin: 0; letter-spacing: -1px; }
+        .welcome-header p { color: var(--slate-400); font-size: 1.2rem; margin-top: 10px; font-weight: 400; }
+
+        /* GRID CON ALINEACIÓN PERFECTA */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 40px;
+            align-items: stretch; /* Obliga a todas las tarjetas a tener el mismo alto */
+        }
+
+        /* TARJETA REDISEÑADA PROFESIONAL */
+        .card {
+            background: white;
+            border-radius: 32px;
+            display: flex;
+            flex-direction: column;
+            padding: 24px;
+            border: 1px solid var(--slate-100);
+            transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+            position: relative;
+        }
+
+        .card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 30px 60px rgba(15, 23, 42, 0.08);
+            border-color: #E2E8F0;
+        }
+
+        /* MEJORA DE ETIQUETAS DE GRADO */
+        .badge {
+            position: absolute; top: 40px; left: 40px;
+            background: rgba(15, 23, 42, 0.9);
+            color: white; padding: 8px 16px;
+            border-radius: 12px; font-size: 0.8rem;
+            font-weight: 800; letter-spacing: 0.5px;
+            z-index: 10; backdrop-filter: blur(4px);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .img-container {
+            width: 100%; aspect-ratio: 1 / 1;
+            border-radius: 24px; overflow: hidden;
+            margin-bottom: 25px; background: #FBFCFD;
+        }
+
+        .img-container img { width: 100%; height: 100%; object-fit: cover; }
+
+        .candidate-info {
+            text-align: center;
+            flex-grow: 1; /* Esto hace que el contenido ocupe el espacio necesario */
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+
+        .candidate-info h2 {
+            font-size: 1.6rem; font-weight: 800;
+            margin: 0; color: var(--primary-navy);
+            line-height: 1.2;
+        }
+
+        /* BOTÓN REFORZADO */
+        .btn-vote {
+            background: var(--primary-navy);
+            color: white; border: none; width: 100%;
+            padding: 22px; border-radius: 20px;
+            font-weight: 800; font-size: 1.1rem;
+            cursor: pointer; text-transform: uppercase;
+            letter-spacing: 2px; transition: all 0.3s;
+            box-shadow: 0 12px 24px rgba(15, 23, 42, 0.15);
+        }
+
+        .btn-vote:active {
+            transform: scale(0.96);
+            box-shadow: 0 4px 8px rgba(15, 23, 42, 0.2);
+            background: var(--accent-gold);
+        }
+
+        /* DASHBOARD DE RESULTADOS */
+        #results-view { display: none; }
+        .dashboard-box { 
+            background: white; padding: 50px; border-radius: 40px; 
+            border: 1px solid var(--slate-100); box-shadow: 0 25px 50px -12px rgba(0,0,0,0.05); 
+        }
+
+        .actions-row { 
+            margin-top: 50px; display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; 
+        }
+
+        .btn-secondary { background: #F1F5F9; color: var(--primary-navy); border: none; padding: 18px 30px; border-radius: 15px; font-weight: 700; cursor: pointer; }
+        .btn-success { background: var(--success); color: white; border: none; padding: 18px 30px; border-radius: 15px; font-weight: 800; cursor: pointer; }
+
+        /* MODALES */
+        #modal, #thanks {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 2000; justify-content: center; align-items: center; padding: 20px;
+        }
+        #modal { background: rgba(15, 23, 42, 0.1); backdrop-filter: blur(15px); }
+        .modal-body { 
+            background: white; padding: 50px; border-radius: 40px; text-align: center; 
+            max-width: 480px; width: 100%; box-shadow: 0 40px 80px rgba(0,0,0,0.2); 
+        }
+        
+        #thanks { background: var(--primary-navy); color: white; flex-direction: column; text-align: center; }
+        .icon-circle { width: 140px; height: 140px; background: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 70px; color: var(--primary-navy); margin-bottom: 35px; }
+        .timer-label { margin-top: 50px; padding: 15px 40px; background: rgba(255,255,255,0.1); border-radius: 50px; font-size: 1.3rem; }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="brand-box">
+        <img src="logo-idli.png" alt="Logo IDLI">
+        <span class="brand-text">SISTEMA ELECTORAL IDLI</span>
+    </div>
+    <button class="btn-admin" onclick="openAdmin()">ADMINISTRACIÓN</button>
+</header>
+
+<main>
+    <section id="voting-view">
+        <div class="welcome-header">
+            <h1>Gobierno Estudiantil</h1>
+            <p>Elecciones democráticas 2026</p>
+        </div>
+        <div class="grid" id="candidates-grid"></div>
+    </section>
+
+    <section id="results-view">
+        <div class="dashboard-box">
+            <h2 style="margin:0; font-size: 2rem;">Escrutinio de la Tablet</h2>
+            <p style="color:var(--slate-400); margin-bottom:40px;">Conteo local procesado en este dispositivo.</p>
+            <div style="height: 480px;"><canvas id="statsChart"></canvas></div>
+            
+            <div class="actions-row">
+                <button class="btn-secondary" onclick="closeAdmin()">VOLVER</button>
+                <button class="btn-success" onclick="downloadActa()">GENERAR ACTA DE CIERRE</button>
+                <button onclick="resetSystem()" style="background:#FFF1F2; color:#E11D48; border:none; padding:18px 30px; border-radius:15px; font-weight:700; cursor:pointer;">REINICIAR EQUIPO</button>
+            </div>
+        </div>
+    </section>
+</main>
+
+<div id="modal">
+    <div class="modal-body">
+        <h2 style="margin:0; font-size: 2rem;">¿Confirmar voto?</h2>
+        <p style="color:var(--slate-400); margin:15px 0;">Has seleccionado al candidato:</p>
+        <h2 id="confirm-candidate-name" style="color:var(--accent-gold); font-size:2.2rem; margin-bottom:40px;"></h2>
+        <button class="btn-vote" onclick="executeVote()">SÍ, EMITIR VOTO</button>
+        <button onclick="closeModal()" style="background:none; border:none; margin-top:25px; color:var(--slate-400); font-weight:700; cursor:pointer; font-size:1.1rem;">CANCELAR</button>
+    </div>
+</div>
+
+<div id="thanks">
+    <div class="icon-circle">✓</div>
+    <h1 style="font-size:3.5rem; color: var(--accent-gold); margin:0">¡VOTO PROCESADO!</h1>
+    <p style="opacity:0.8; font-size:1.4rem; margin-top:15px;">Tu voto ha sido registrado satisfactoriamente.</p>
+    <div class="timer-label">
+        Reinicio de terminal en <span id="timer" style="color:var(--accent-gold); font-weight:800;">10</span> segundos
+    </div>
+</div>
+
+<script>
+    const candidates = [
+        { id: 1, name: "Ivan José Duque Reyes", grade: "7mo. Grado", img: "1.jpg" },
+        { id: 2, name: "Edward Ariel Chinchilla Enamorado", grade: "8vo. Grado", img: "2.jpg" },
+        { id: 3, name: "Huendoly Yani Sabillon Iraheta", grade: "9no. Grado", img: "3.jpg" },
+        { id: 4, name: "Jozef Alejandro Perdomo Reyes", grade: "10mo. Grado", img: "4.jpg" },
+        { id: 5, name: "Edward Joel Chinchilla Enamorado", grade: "11vo. BCH B", img: "5.jpg" },
+        { id: 6, name: "Nahomy Giselle Trochez Aguilera", grade: "11vo. BCH D", img: "6.jpg" },
+        { id: 7, name: "Andrea Nicolle Baide Mendez", grade: "11vo. Salud", img: "7.jpg" }
+    ];
+
+    let selectedCandidateId = null;
+    let chartContext = null;
+
+    function renderSystem() {
+        const grid = document.getElementById('candidates-grid');
+        candidates.forEach(c => {
+            grid.innerHTML += `
+                <div class="card">
+                    <div class="badge">${c.grade}</div>
+                    <div class="img-container">
+                        <img src="${c.img}" alt="${c.name}">
+                    </div>
+                    <div class="candidate-info">
+                        <h2>${c.name}</h2>
+                    </div>
+                    <button class="btn-vote" onclick="triggerModal(${c.id}, '${c.name}')">VOTAR</button>
+                </div>
+            `;
+        });
+    }
+
+    function triggerModal(id, name) {
+        selectedCandidateId = id;
+        document.getElementById('confirm-candidate-name').innerText = name;
+        document.getElementById('modal').style.display = 'flex';
+    }
+
+    function closeModal() { document.getElementById('modal').style.display = 'none'; }
+
+    function executeVote() {
+        let v = JSON.parse(localStorage.getItem('idli_final_storage')) || {};
+        v[selectedCandidateId] = (v[selectedCandidateId] || 0) + 1;
+        localStorage.setItem('idli_final_storage', JSON.stringify(v));
+        closeModal();
+        startSuccessTimer();
+    }
+
+    function startSuccessTimer() {
+        const screen = document.getElementById('thanks');
+        const timer = document.getElementById('timer');
+        screen.style.display = 'flex';
+        let count = 10;
+        const interval = setInterval(() => {
+            count--;
+            timer.innerText = count;
+            if(count <= 0) {
+                clearInterval(interval);
+                screen.style.display = 'none';
+                window.scrollTo(0,0);
+                timer.innerText = "10";
+            }
+        }, 1000);
+    }
+
+    function openAdmin() {
+        if(prompt("SEGURIDAD IDLI - PIN DE ACCESO:") === "IDLI2026") {
+            document.getElementById('voting-view').style.display = 'none';
+            document.getElementById('results-view').style.display = 'block';
+            refreshChart();
+        }
+    }
+
+    function closeAdmin() {
+        document.getElementById('results-view').style.display = 'none';
+        document.getElementById('voting-view').style.display = 'block';
+    }
+
+    function refreshChart() {
+        const v = JSON.parse(localStorage.getItem('idli_final_storage')) || {};
+        const ctx = document.getElementById('statsChart').getContext('2d');
+        if(chartContext) chartContext.destroy();
+        chartContext = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: candidates.map(c => c.name),
+                datasets: [{
+                    label: 'Votos',
+                    data: candidates.map(c => v[c.id] || 0),
+                    backgroundColor: '#0F172A',
+                    borderRadius: 12
+                }]
+            },
+            options: { indexAxis: 'y', responsive: true, maintainAspectRatio: false }
+        });
+    }
+
+    function downloadActa() {
+        const v = JSON.parse(localStorage.getItem('idli_final_storage')) || {};
+        const now = new Date();
+        const fullDate = now.toLocaleString('es-HN', { 
+            weekday: 'long', 
+            year: 'numeric', 
+            month: 'long', 
+            day: 'numeric', 
+            hour: '2-digit', 
+            minute: '2-digit', 
+            second: '2-digit' 
+        });
+
+        let content = "INSTITUTO DEPARTAMENTAL LA INDEPENDENCIA\n";
+        content += "ACTA DE CIERRE ELECTORAL 2026\n";
+        content += "------------------------------------------\n";
+        content += `FECHA Y HORA DE CIERRE: ${fullDate}\n`;
+        content += "------------------------------------------\n\n";
+        
+        let total = 0;
+        candidates.forEach(c => {
+            const count = v[c.id] || 0;
+            content += `${c.grade.padEnd(12)} | ${c.name.padEnd(30)}: ${count} votos\n`;
+            total += count;
+        });
+        
+        content += `\nTOTAL GENERAL EN ESTA TERMINAL: ${total} VOTOS\n`;
+        content += "\n------------------------------------------\n";
+        content += "Firma Responsable de Tablet: _________________";
+
+        const blob = new Blob([content], { type: 'text/plain' });
+        const link = document.createElement('a');
+        link.download = `ACTA_CIERRE_IDLI_TABLET_${now.getTime()}.txt`;
+        link.href = window.URL.createObjectURL(blob);
+        link.click();
+    }
+
+    function resetSystem() {
+        if(confirm("ADVERTENCIA: ¿Seguro que desea limpiar la urna de esta tablet? Los datos no se podrán recuperar.")) {
+            localStorage.removeItem('idli_final_storage');
+            refreshChart();
+        }
+    }
+
+    renderSystem();
+</script>
+</body>
+</html>
